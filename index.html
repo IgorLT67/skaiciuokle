@@ -1,10 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="lt">
 <head>
   <meta charset="UTF-8">
-  <title>Projekto skaičiuoklė</title>
-    <!-- Google tag (gtag.js) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NT projekto skaičiuoklė – variantų palyginimas</title>
+  <meta name="description" content="Paprasta NT vystymo ir statybos variantų palyginimo skaičiuoklė: investicijos, NPV, IRR, pajamingumas ir atsipirkimas.">
+  <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-YKPXPVEVXY"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -13,179 +14,1158 @@
     gtag('config', 'G-YKPXPVEVXY');
   </script>
   <style>
-    body { font-family: Arial, sans-serif; margin: 20px; }
-    table { border-collapse: collapse; width: 100%; margin-bottom: 20px; }
-    th, td { border: 1px solid #ccc; padding: 6px; text-align: center; }
-    th { background: #f0f0f0; }
-    input { width: 100px; text-align: right; }
-    .label { text-align: left; }
+    :root {
+      --navy: #0f2744;
+      --navy-2: #1e3a5f;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #dbe2ea;
+      --bg: #f3f6f9;
+      --green: #047857;
+      --green-bg: #ecfdf5;
+      --green-strong: #d1fae5;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    button, input { font: inherit; font-variant-numeric: tabular-nums; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 28px 20px 20px; }
+    header.hero {
+      background: linear-gradient(120deg, #0f2744, #1e3a5f);
+      color: #fff;
+      border-radius: 14px;
+      padding: 28px 32px;
+      margin-bottom: 18px;
+    }
+    .eyebrow { margin: 0 0 8px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #cbd5e1; font-weight: 650; }
+    h1 { margin: 0 0 10px; font-size: 30px; line-height: 1.2; letter-spacing: -.02em; }
+    .intro { margin: 0; max-width: 850px; color: #e2e8f0; font-size: 16px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--navy);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      transition: background .15s, border-color .15s;
+    }
+    .btn:hover:not(:disabled) { background: #f8fafc; border-color: #94a3b8; }
+    .btn.primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .btn.primary:hover:not(:disabled) { background: var(--navy-2); border-color: var(--navy-2); }
+    .btn:disabled, .mini:disabled { opacity: .45; cursor: not-allowed; }
+    .status { min-height: 22px; margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+    .status.error { color: var(--red); }
+    .share-fallback { display: flex; gap: 8px; margin: 0 0 12px; }
+    .share-fallback input { flex: 1; min-width: 0; padding: 8px; border: 1px solid var(--border); border-radius: 6px; }
+    [hidden] { display: none !important; }
+    .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 8px 0 10px; }
+    h2 { font-size: 19px; margin: 0; color: var(--navy); letter-spacing: -.01em; }
+    .section-note { color: var(--muted); font-size: 13px; margin: 0; }
+    .recommendation {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy-2);
+      border-radius: 8px;
+      padding: 11px 15px;
+      margin: 0 0 12px;
+    }
+    .cards { display: grid; grid-template-columns: repeat(var(--count, 2), minmax(0, 1fr)); gap: 12px; margin-bottom: 28px; }
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      min-width: 0;
+      box-shadow: 0 1px 2px rgba(15, 39, 68, .04);
+    }
+    .card.winner { border-color: #6ee7b7; box-shadow: 0 0 0 1px #a7f3d0; }
+    .card h3 { margin: 0; font-size: 16px; color: var(--navy); overflow-wrap: anywhere; }
+    .badges { display: flex; flex-wrap: wrap; gap: 5px; min-height: 23px; margin: 7px 0 12px; }
+    .badge { display: inline-block; border-radius: 999px; padding: 2px 9px; background: var(--green-bg); color: var(--green); border: 1px solid #a7f3d0; font-size: 11px; font-weight: 700; }
+    .metrics { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; }
+    .metrics div { min-width: 0; }
+    .metrics dt { color: var(--muted); font-size: 12px; margin-bottom: 2px; }
+    .metrics dd { margin: 0; font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+    .metrics .main { grid-column: 1 / -1; }
+    .metrics .main dd { font-size: 25px; letter-spacing: -.02em; }
+    .metrics .full { grid-column: 1 / -1; border-top: 1px solid #edf1f5; padding-top: 10px; }
+    .metrics .full dd { font-size: 16px; }
+    .positive { color: var(--green); }
+    .negative { color: var(--red); }
+    .table-wrap {
+      overflow-x: auto;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; min-width: 720px; }
+    table.cols-3 { min-width: 900px; }
+    table.cols-4 { min-width: 1080px; }
+    th, td { padding: 8px 12px; border-bottom: 1px solid #e8edf2; vertical-align: middle; }
+    thead th { background: #f8fafc; text-align: left; color: var(--navy); border-bottom: 1px solid #cbd5e1; vertical-align: top; padding-top: 12px; padding-bottom: 12px; }
+    tbody th { text-align: left; font-weight: 450; }
+    .sticky { position: sticky; left: 0; z-index: 2; background: #fff; }
+    thead .sticky { background: #f8fafc; z-index: 3; }
+    .unit { color: var(--muted); font-size: 12px; text-align: left; }
+    td.value { text-align: right; white-space: nowrap; }
+    tr.group th {
+      background: var(--navy);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 650;
+      padding: 10px 12px;
+      letter-spacing: .01em;
+    }
+    tr.group th span { position: sticky; left: 12px; }
+    tr.calc td.value { color: #475569; }
+    tr.subtotal th, tr.subtotal td { background: #f1f5f9; font-weight: 700; color: var(--navy); }
+    tr.total th, tr.total td { background: #e8eef6; font-weight: 750; color: var(--navy); }
+    tr.key th { font-weight: 700; color: var(--navy); }
+    tr.key td.value { font-weight: 750; font-size: 15px; }
+    td.best { background: var(--green-strong); color: var(--green) !important; }
+    td.pos { color: var(--green) !important; }
+    td.neg { background: var(--red-bg); color: var(--red) !important; }
+    .hint { display: block; color: var(--muted); font-size: 12px; font-weight: 400; margin-top: 2px; line-height: 1.35; }
+    .num {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      text-align: right;
+      padding: 6px 9px;
+      min-height: 34px;
+    }
+    .num:hover { border-color: #94a3b8; }
+    .num:focus { border-color: #2563eb; background: #fff; }
+    .num.invalid { border-color: #dc2626; background: var(--red-bg); }
+    .name {
+      width: 100%;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      padding: 5px 7px;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 14px;
+      text-overflow: ellipsis;
+    }
+    .name:hover { border-color: #cbd5e1; }
+    .name:focus { background: #fff; border-color: #2563eb; }
+    .col-actions { display: flex; gap: 6px; margin-top: 5px; padding-left: 7px; }
+    .mini {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #475569;
+      border-radius: 5px;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .mini:hover:not(:disabled) { background: #eef2f7; color: var(--navy); }
+    .mini.remove { padding: 2px 8px; font-size: 14px; line-height: 1.2; }
+    .print-value { display: none; }
+    .legend { color: var(--muted); font-size: 12px; margin: 0 0 24px; }
+    .methodology {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 22px;
+      color: #475569;
+      font-size: 13px;
+    }
+    .methodology h2 { font-size: 15px; margin-bottom: 8px; }
+    .methodology ul { margin: 0; padding-left: 20px; }
+    .methodology li + li { margin-top: 6px; }
+    footer { text-align: center; color: var(--muted); font-size: 12px; padding: 22px 0 8px; }
+    @media screen and (max-width: 1000px) {
+      .cards[data-count="3"], .cards[data-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media screen and (max-width: 700px) {
+      .wrap { padding: 12px 10px; }
+      header.hero { padding: 20px 18px; border-radius: 10px; }
+      h1 { font-size: 24px; }
+      .intro { font-size: 14px; }
+      .cards, .cards[data-count="3"], .cards[data-count="4"] { grid-template-columns: 1fr; }
+      .section-head { display: block; }
+      .section-note { margin-top: 4px; }
+      th, td { padding: 7px 8px; }
+      .sticky { box-shadow: 1px 0 0 var(--border); }
+      table, table.cols-3, table.cols-4 { min-width: 0; width: 535px; }
+      table.cols-3 { width: 700px; }
+      table.cols-4 { width: 865px; }
+      #colgroup col:first-child { width: 145px !important; }
+      #colgroup col:nth-child(2) { width: 60px !important; }
+      #colgroup col:nth-child(n+3) { width: 165px !important; }
+      .unit { overflow-wrap: anywhere; }
+      .hint { overflow-wrap: anywhere; }
+    }
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background: #fff; font-size: 10px; }
+      .wrap { max-width: none; padding: 0; }
+      header.hero { background: #fff; color: var(--navy); padding: 0 0 10px; margin-bottom: 10px; border-bottom: 2px solid var(--navy); border-radius: 0; }
+      .eyebrow { color: var(--muted); margin-bottom: 3px; }
+      h1 { font-size: 22px; margin-bottom: 5px; }
+      .intro { color: var(--text); font-size: 11px; }
+      .toolbar, .status, .share-fallback, .col-actions, .legend { display: none !important; }
+      .cards, .cards[data-count="3"], .cards[data-count="4"] { grid-template-columns: repeat(var(--count, 2), minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+      .card { padding: 9px 11px; box-shadow: none; break-inside: avoid; }
+      .card h3 { font-size: 12px; }
+      .badges { min-height: 0; margin: 4px 0 6px; }
+      .metrics { gap: 5px 8px; }
+      .metrics dt { font-size: 9px; }
+      .metrics dd, .metrics .full dd { font-size: 12px; }
+      .metrics .main dd { font-size: 18px; }
+      .metrics .full { padding-top: 5px; }
+      .recommendation { padding: 7px 10px; margin-bottom: 8px; font-size: 11px; }
+      .table-wrap { overflow: visible; border: 0; border-radius: 0; }
+      table, table.cols-3, table.cols-4 { min-width: 0; width: 100%; }
+      th, td { padding: 3px 6px; }
+      .sticky, thead .sticky { position: static; box-shadow: none; }
+      tr { break-inside: avoid; }
+      thead { display: table-header-group; }
+      .num, .name { display: none; }
+      .print-value { display: inline; white-space: normal; }
+      .name-print { font-weight: 700; }
+      .hint { font-size: 8.5px; margin-top: 0; }
+      .methodology { margin-top: 12px; padding: 10px 12px; font-size: 9px; break-inside: avoid; }
+      footer { padding: 10px 0 0; }
+    }
   </style>
 </head>
 <body>
-  <h2>Projekto sąnaudų ir pajamų skaičiuoklė</h2>
-  <table id="calcTable">
-    <thead>
-      <tr>
-        <th>Etapas</th>
-        <th>Mato vnt.</th>
-        <th>Scenarijus 1</th>
-        <th>Scenarijus 2</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr><td class="label">Sklypo kaina</td><td>EUR</td>
-        <td><input type="number" id="sklypo_kaina1" value="200000"></td>
-        <td><input type="number" id="sklypo_kaina2" value="200000"></td></tr>
-      <tr><td class="label">Sklypo plotas</td><td>m²</td>
-        <td><input type="number" id="sklypo_plotas1" value="3000"></td>
-        <td><input type="number" id="sklypo_plotas2" value="3000"></td></tr>
-      <tr><td class="label">Statinių plotas</td><td>m²</td>
-        <td><input type="number" id="statiniu_plotas1" value="10000"></td>
-        <td><input type="number" id="statiniu_plotas2" value="10000"></td></tr>
-      <tr><td class="label">Projektavimo darbai</td><td>EUR/m²</td>
-        <td><input type="number" id="proj_darbai1" value="50"></td>
-        <td><input type="number" id="proj_darbai2" value="45"></td></tr>
-      <tr><td class="label">Statybos darbai</td><td>EUR/m²</td>
-        <td><input type="number" id="stat_darbai1" value="1600"></td>
-        <td><input type="number" id="stat_darbai2" value="1700"></td></tr>
-      <tr><td class="label">Statybos darbų vertė, viso</td><td>EUR</td>
-        <td id="stat_darbai_viso1"></td><td id="stat_darbai_viso2"></td></tr>
-      <tr><td class="label">Projekto valdymas</td><td>EUR/m²</td>
-        <td><input type="number" id="valdymas1" value="5"></td>
-        <td><input type="number" id="valdymas2" value="5"></td></tr>
-      <tr><td class="label">Statybų priežiūra</td><td>EUR/m²</td>
-        <td><input type="number" id="prieziura1" value="10"></td>
-        <td><input type="number" id="prieziura2" value="10"></td></tr>
-      <tr><td class="label">Ekspertizės</td><td>EUR</td>
-        <td><input type="number" id="ekspertizes1" value="10000"></td>
-        <td><input type="number" id="ekspertizes2" value="10000"></td></tr>
-      <tr><td class="label">Architekto priežiūra</td><td>EUR/m²</td>
-        <td><input type="number" id="arch_prieziura1" value="3"></td>
-        <td><input type="number" id="arch_prieziura2" value="3"></td></tr>
-      <tr><td class="label">Sklypo tvarkymas, keliai, gerbuvis</td><td>EUR/m²</td>
-        <td><input type="number" id="tvarkymas1" value="20"></td>
-        <td><input type="number" id="tvarkymas2" value="20"></td></tr>
-      <tr><td class="label">Sklypo tvarkymas, viso</td><td>EUR</td>
-        <td id="tvarkymas_viso1"></td><td id="tvarkymas_viso2"></td></tr>
-      <tr><td class="label">Statybos pabaiga, tvarkymas, registravimas</td><td>EUR/m²</td>
-        <td><input type="number" id="pabaiga1" value="2"></td>
-        <td><input type="number" id="pabaiga2" value="2"></td></tr>
-      <tr><td class="label">Statybos pabaiga, viso</td><td>EUR</td>
-        <td id="pabaiga_viso1"></td><td id="pabaiga_viso2"></td></tr>
-      <tr><td class="label"><b>Viso statybos kaina</b></td><td>EUR</td>
-        <td id="statybu_kaina1"></td><td id="statybu_kaina2"></td></tr>
-      <tr><td class="label"><b>Viso projekavimo ir valdymo kaina</b></td><td>EUR</td>
-        <td id="projekto_valdymo1"></td><td id="projekto_valdymo2"></td></tr>
-      <tr><td class="label"><b>Viso projekto kaina (be PVM)</b></td><td>EUR</td>
-        <td id="viso_projekto1"></td><td id="viso_projekto2"></td></tr>
-      <tr><td class="label">PVM tarifas</td><td>%</td>
-        <td><input type="number" id="pvm1" value="21"></td>
-        <td><input type="number" id="pvm2" value="21"></td></tr>
-      <tr><td class="label">PVM suma</td><td>EUR</td>
-        <td id="pvm_suma1"></td><td id="pvm_suma2"></td></tr>
-      <tr><td class="label"><b>Galutinė projekto kaina (su PVM)</b></td><td>EUR</td>
-        <td id="viso_su_pvm1"></td><td id="viso_su_pvm2"></td></tr>
-      <tr><td class="label">Mėnesinė nuoma</td><td>EUR</td>
-        <td><input type="number" id="nuoma1" value="250000"></td>
-        <td><input type="number" id="nuoma2" value="250000"></td></tr>
-      <tr><td class="label">Nuomos laikotarpis</td><td>mėn.</td>
-        <td><input type="number" id="nuomos_laikotarpis1" value="96"></td>
-        <td><input type="number" id="nuomos_laikotarpis2" value="96"></td></tr>
-      <tr><td class="label">Diskonto norma (WACC)</td><td>%</td>
-        <td><input type="number" id="wacc1" value="7"></td>
-        <td><input type="number" id="wacc2" value="7"></td></tr>
-      <tr><td class="label"><b>IRR</b></td><td>%</td>
-        <td id="irr1"></td><td id="irr2"></td></tr>
-      <tr><td class="label"><b>NPV</b></td><td>EUR</td>
-        <td id="npv1"></td><td id="npv2"></td></tr>
-    </tbody>
-  </table>
+  <div class="wrap">
+    <header class="hero">
+      <p class="eyebrow">NT vystymas ir statyba</p>
+      <h1>NT projekto variantų palyginimas</h1>
+      <p class="intro">Greitas NT vystymo ir statybos variantų palyginimas: įveskite sklypo, statybos ir nuomos prielaidas ir iškart pamatykite, kuris variantas finansiškai stipresnis. Palyginkite nuo 2 iki 4 variantų – rezultatai perskaičiuojami automatiškai.</p>
+    </header>
 
-<script>
-function computeScenario(idx) {
-  let sklypo_kaina = parseFloat(document.getElementById("sklypo_kaina"+idx).value)||0;
-  let sklypo_plotas = parseFloat(document.getElementById("sklypo_plotas"+idx).value)||0;
-  let statiniu_plotas = parseFloat(document.getElementById("statiniu_plotas"+idx).value)||0;
-  let proj_darbai = parseFloat(document.getElementById("proj_darbai"+idx).value)||0;
-  let stat_darbai = parseFloat(document.getElementById("stat_darbai"+idx).value)||0;
-  let valdymas = parseFloat(document.getElementById("valdymas"+idx).value)||0;
-  let prieziura = parseFloat(document.getElementById("prieziura"+idx).value)||0;
-  let ekspertizes = parseFloat(document.getElementById("ekspertizes"+idx).value)||0;
-  let arch = parseFloat(document.getElementById("arch_prieziura"+idx).value)||0;
-  let tvarkymas = parseFloat(document.getElementById("tvarkymas"+idx).value)||0;
-  let pabaiga = parseFloat(document.getElementById("pabaiga"+idx).value)||0;
+    <main>
+      <div class="toolbar">
+        <div class="actions">
+          <button type="button" class="btn primary" id="addBtn">+ Pridėti variantą</button>
+          <button type="button" class="btn" id="resetBtn">Atstatyti pavyzdį</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" id="shareBtn">Kopijuoti nuorodą</button>
+          <button type="button" class="btn" id="csvBtn">Eksportuoti CSV</button>
+          <button type="button" class="btn" id="printBtn">Spausdinti / PDF</button>
+        </div>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <div class="share-fallback" id="shareFallback" hidden>
+        <input type="text" id="shareInput" readonly aria-label="Dalijimosi nuoroda">
+      </div>
 
-  let stat_darbai_viso = statiniu_plotas * stat_darbai;
-  document.getElementById("stat_darbai_viso"+idx).innerText = stat_darbai_viso.toFixed(0);
+      <section aria-labelledby="summaryTitle">
+        <div class="section-head">
+          <h2 id="summaryTitle">Sprendimo santrauka</h2>
+          <p class="section-note">Visi grąžos rodikliai skaičiuojami be PVM</p>
+        </div>
+        <p class="recommendation" id="recommendation"></p>
+        <div class="cards" id="cards"></div>
+      </section>
 
-  let tvarkymas_viso = sklypo_plotas * tvarkymas;
-  document.getElementById("tvarkymas_viso"+idx).innerText = tvarkymas_viso.toFixed(0);
+      <section aria-labelledby="tableTitle">
+        <div class="section-head">
+          <h2 id="tableTitle">Prielaidos ir skaičiavimai</h2>
+          <p class="section-note">Keiskite įvedimo laukelius ir variantų pavadinimus</p>
+        </div>
+        <div class="table-wrap">
+          <table id="calcTable">
+            <colgroup id="colgroup"></colgroup>
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+        <p class="legend">Laukeliai su rėmeliu skirti įvesti duomenims, likusios reikšmės apskaičiuojamos automatiškai. Pradiniai duomenys yra tik pavyzdys. Žalia spalva žymimi teigiami arba geriausi rezultatai, raudona – neigiami.</p>
+      </section>
 
-  let pabaiga_viso = statiniu_plotas * pabaiga;
-  document.getElementById("pabaiga_viso"+idx).innerText = pabaiga_viso.toFixed(0);
+      <section class="methodology" aria-labelledby="methodTitle">
+        <h2 id="methodTitle">Skaičiavimo metodika</h2>
+        <ul>
+          <li><strong>Sąnaudos:</strong> grąža skaičiuojama iš investicijos be PVM (daroma prielaida, kad PVM susigrąžinamas). PVM informaciniais tikslais taikomas visai projekto kainai, įskaitant sklypą. Sklypo tvarkymas skaičiuojamas pagal sklypo plotą, kitos kainos už m² – pagal statinių plotą. Nenumatytų išlaidų rezervas skaičiuojamas nuo statybos, projektavimo ir valdymo sąnaudų, neįskaitant sklypo.</li>
+          <li><strong>Laikas:</strong> sklypas apmokamas 0 mėn., statybos ir valdymo sąnaudos (įskaitant rezervą) paskirstomos tolygiai per statybos mėnesius, o nuoma prasideda pasibaigus statybai. Jei statybos trukmė – 0 mėn., visa investicija atliekama 0 mėn., o nuoma prasideda 1 mėn.</li>
+          <li><strong>Pajamos ir likutinė vertė:</strong> grynosios veiklos pajamos (NOI) = bruto nuoma, atėmus vakansiją ir veiklos sąnaudas (OPEX), skaičiuojamas nuo faktiškai surinktos nuomos. Likutinė vertė = metinis NOI / kapitalizacijos norma; ji gaunama paskutinį nuomos mėnesį (įvedus 0 – neįtraukiama). Atsipirkimas – nediskontuotas, tik iš nuomos pajamų, darant prielaidą, kad jos išlieka pastovios.</li>
+          <li><strong>Grąža ir apribojimai:</strong> NPV ir IRR skaičiuojami pagal mėnesinius pinigų srautus; WACC ir IRR yra efektyvios metinės normos. Bendra grynoji grąža = visos grynosios nuomos pajamos + likutinė vertė − investicija. Neįvertinti paskolos svertas ir palūkanos, pelno ir NT mokesčiai, nuomos indeksavimas bei pardavimo išlaidos. Rezultatai yra preliminarūs ir nepakeičia išsamaus investicinio vertinimo.</li>
+        </ul>
+      </section>
+    </main>
 
-  let statybu_kaina = stat_darbai_viso + tvarkymas_viso + pabaiga_viso + ekspertizes;
-  document.getElementById("statybu_kaina"+idx).innerText = statybu_kaina.toFixed(0);
+    <footer>© 2025–2026 Igor Makarov. Visos teisės saugomos.</footer>
+  </div>
 
-  let projekto_valdymo = statiniu_plotas*(proj_darbai+valdymas+prieziura+arch);
-  document.getElementById("projekto_valdymo"+idx).innerText = projekto_valdymo.toFixed(0);
+  <script id="calculator-script">
+  (function () {
+    'use strict';
 
-  let viso_projekto = statybu_kaina + projekto_valdymo + sklypo_kaina;
-  document.getElementById("viso_projekto"+idx).innerText = viso_projekto.toFixed(0);
+    const NBSP = '\u00a0';
+    const DASH = '—';
+    const MAX_SCENARIOS = 4;
 
-  let pvm = parseFloat(document.getElementById("pvm"+idx).value)||0;
-  let pvm_suma = viso_projekto * pvm/100.0;
-  document.getElementById("pvm_suma"+idx).innerText = pvm_suma.toFixed(0);
-  let viso_su_pvm = viso_projekto + pvm_suma;
-  document.getElementById("viso_su_pvm"+idx).innerText = viso_su_pvm.toFixed(0);
+    const FIELDS = {
+      sklypo_kaina:       { min: 0, max: 1e12 },
+      sklypo_plotas:      { min: 0, max: 1e8 },
+      statiniu_plotas:    { min: 0, max: 1e8 },
+      proj_darbai:        { min: 0, max: 1e7 },
+      stat_darbai:        { min: 0, max: 1e7 },
+      valdymas:           { min: 0, max: 1e7 },
+      prieziura:          { min: 0, max: 1e7 },
+      ekspertizes:        { min: 0, max: 1e12 },
+      arch_prieziura:     { min: 0, max: 1e7 },
+      tvarkymas:          { min: 0, max: 1e7 },
+      pabaiga:            { min: 0, max: 1e7 },
+      rezervas:           { min: 0, max: 1000 },
+      pvm:                { min: 0, max: 100 },
+      statybos_trukme:    { min: 0, max: 600, integer: true },
+      nuoma:              { min: 0, max: 1e12 },
+      vakansija:          { min: 0, max: 100 },
+      opex:               { min: 0, max: 100 },
+      nuomos_laikotarpis: { min: 0, max: 600, integer: true },
+      exit_cap_rate:      { min: 0, max: 1000 },
+      wacc:               { min: -99, max: 10000 }
+    };
+    const FIELD_KEYS = Object.keys(FIELDS);
 
-  // Finansai
-  let nuoma = parseFloat(document.getElementById("nuoma"+idx).value)||0;
-  let laikotarpis = parseFloat(document.getElementById("nuomos_laikotarpis"+idx).value)||0;
-  let wacc = parseFloat(document.getElementById("wacc"+idx).value)||0;
-
-  let investicija = viso_projekto;
-  let r_men = wacc/100/12;
-  let npv = -investicija;
-  for(let t=1; t<=laikotarpis; t++){
-    npv += nuoma/Math.pow(1+r_men, t);
-  }
-  document.getElementById("npv"+idx).innerText = npv.toFixed(0);
-
-  // IRR iteratyviai
-  function irr(invest, cf, n){
-    let guess=0.1; // 10%
-    for(let i=0;i<1000;i++){
-      let npv= -invest;
-      for(let t=1;t<=n;t++){ npv += cf/Math.pow(1+guess/12, t); }
-      let deriv=0;
-      for(let t=1;t<=n;t++){ deriv += -t*cf/12*Math.pow(1+guess/12,-(t+1)); }
-      let newGuess=guess - npv/deriv;
-      if(Math.abs(newGuess-guess)<1e-7) return newGuess*100;
-      guess=newGuess;
+    function defaultScenarios() {
+      const base = {
+        sklypo_kaina: 1200000,
+        sklypo_plotas: 5000,
+        statiniu_plotas: 10000,
+        proj_darbai: 50,
+        stat_darbai: 1600,
+        valdymas: 5,
+        prieziura: 10,
+        ekspertizes: 10000,
+        arch_prieziura: 3,
+        tvarkymas: 20,
+        pabaiga: 2,
+        rezervas: 5,
+        pvm: 21,
+        statybos_trukme: 18,
+        nuoma: 155000,
+        vakansija: 5,
+        opex: 10,
+        nuomos_laikotarpis: 96,
+        exit_cap_rate: 7.5,
+        wacc: 7
+      };
+      return [
+        { name: 'Variantas A', values: Object.assign({}, base) },
+        {
+          name: 'Variantas B',
+          values: Object.assign({}, base, {
+            statiniu_plotas: 7000,
+            proj_darbai: 45,
+            stat_darbai: 1500,
+            statybos_trukme: 12,
+            nuoma: 108000
+          })
+        }
+      ];
     }
-    return guess*100;
-  }
-  let irrVal = irr(investicija, nuoma, laikotarpis);
-  document.getElementById("irr"+idx).innerText = irrVal.toFixed(2);
-}
 
-function recalc(){
-  computeScenario(1);
-  computeScenario(2);
-}
+    function isNum(v) {
+      return typeof v === 'number' && Number.isFinite(v);
+    }
 
-document.querySelectorAll("input").forEach(inp=>{
-  inp.addEventListener("input", recalc);
-});
-recalc();
-</script>
-  
-<footer style="font-size: 10px; color: #555; text-align: right;">
-  © 2025 Igor Makarov. Visos teisės saugomos.
-</footer>
+    function formatNumber(v, digits) {
+      if (!isNum(v)) return DASH;
+      const d = digits === undefined ? 0 : digits;
+      let fixed = Math.abs(v).toFixed(d);
+      if (fixed.includes('e')) fixed = Math.abs(v).toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: d });
+      const parts = fixed.split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+      const negative = v < 0 && Number(fixed) !== 0;
+      return (negative ? '−' : '') + parts.join(',');
+    }
 
-<script defer src="/_vercel/insights/script.js"></script>
-  
+    function formatValue(v, type) {
+      if (!isNum(v)) return DASH;
+      switch (type) {
+        case 'eur': return formatNumber(v, 0) + NBSP + '€';
+        case 'eurm2': return formatNumber(v, 0) + NBSP + '€/m²';
+        case 'rentm2': return formatNumber(v, 2) + NBSP + '€/m²/mėn.';
+        case 'pct': return formatNumber(v, 2) + NBSP + '%';
+        case 'years': return formatNumber(v, 1) + NBSP + 'm.';
+        case 'm2': return formatNumber(v, 2).replace(/,00$/, '') + NBSP + 'm²';
+        case 'months': return formatNumber(v, 0) + NBSP + 'mėn.';
+        default: return formatNumber(v, 2);
+      }
+    }
+
+    function formatInput(v, grouped) {
+      if (!isNum(v)) return '';
+      if (!grouped) return String(v).replace('.', ',');
+      const parts = String(v).split('.');
+      if (String(v).includes('e')) return String(v).replace('.', ',');
+      const sign = parts[0].startsWith('-') ? '-' : '';
+      const int = sign ? parts[0].slice(1) : parts[0];
+      return sign + int.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP) + (parts.length > 1 ? ',' + parts[1] : '');
+    }
+
+    function parseNumber(raw) {
+      const s = String(raw).replace(/[\s\u00a0\u202f]/g, '').replace(/−/g, '-').replace(',', '.');
+      if (!s || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)) return null;
+      const n = Number(s);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function fieldValid(key, v) {
+      const f = FIELDS[key];
+      return isNum(v) && v >= f.min && v <= f.max;
+    }
+
+    function npvMonthly(cf, monthlyRate) {
+      if (!isNum(monthlyRate) || monthlyRate <= -1) return null;
+      let sum = 0;
+      let compensation = 0;
+      for (let t = 0; t < cf.length; t++) {
+        const term = cf[t] / Math.pow(1 + monthlyRate, t);
+        const y = term - compensation;
+        const next = sum + y;
+        compensation = (next - sum) - y;
+        sum = next;
+      }
+      return Number.isFinite(sum) ? sum : null;
+    }
+
+    function calculateNPV(cf, annualPercent) {
+      if (!isNum(annualPercent) || annualPercent <= -100) return null;
+      const rm = Math.pow(1 + annualPercent / 100, 1 / 12) - 1;
+      if (!Number.isFinite(rm)) {
+        // Extremely large discount rate: only the initial cash flow remains.
+        return annualPercent > 0 && isNum(cf[0]) ? cf[0] : null;
+      }
+      return npvMonthly(cf, rm);
+    }
+
+    // Scaled NPV preserves the sign while avoiding overflow at very low rates.
+    function scaledNPV(cf, r) {
+      let acc = 0;
+      if (r < 0) {
+        const growth = 1 + r;
+        for (let t = 0; t < cf.length; t++) acc = acc * growth + cf[t];
+      } else {
+        const discount = 1 / (1 + r);
+        for (let t = cf.length - 1; t >= 0; t--) acc = acc * discount + cf[t];
+      }
+      return acc;
+    }
+
+    function solveIRR(cf) {
+      if (!Array.isArray(cf) || cf.length === 0 || cf.some(v => !Number.isFinite(v))) return null;
+      if (!cf.some(v => v > 0) || !cf.some(v => v < 0)) return null;
+
+      let lo = -0.99;
+      let hi = 1.0;
+      let flo = scaledNPV(cf, lo);
+      const fhi = scaledNPV(cf, hi);
+      if (!Number.isFinite(flo) || !Number.isFinite(fhi)) return null;
+      if (flo === 0 || fhi === 0 || Math.sign(flo) === Math.sign(fhi)) return null;
+
+      let mid = (lo + hi) / 2;
+      for (let i = 0; i < 200; i++) {
+        mid = (lo + hi) / 2;
+        const fm = scaledNPV(cf, mid);
+        if (!Number.isFinite(fm)) return null;
+        if (fm === 0) break;
+        if (Math.sign(fm) === Math.sign(flo)) {
+          lo = mid;
+          flo = fm;
+        } else {
+          hi = mid;
+        }
+        if (hi - lo <= Number.EPSILON * Math.max(Math.abs(mid), 1e-16)) break;
+      }
+      const annual = (Math.pow(1 + mid, 12) - 1) * 100;
+      return Number.isFinite(annual) ? { monthly: mid, annual: annual } : null;
+    }
+
+    function calculate(v) {
+      const area = v.statiniu_plotas;
+      const stat_darbai_viso = area * v.stat_darbai;
+      const tvarkymas_viso = v.sklypo_plotas * v.tvarkymas;
+      const pabaiga_viso = area * v.pabaiga;
+      const statybu_kaina = stat_darbai_viso + tvarkymas_viso + pabaiga_viso + v.ekspertizes;
+      const projekto_valdymo = area * (v.proj_darbai + v.valdymas + v.prieziura + v.arch_prieziura);
+      const rezervo_suma = (statybu_kaina + projekto_valdymo) * v.rezervas / 100;
+      const viso_projekto = v.sklypo_kaina + statybu_kaina + projekto_valdymo + rezervo_suma;
+      const pvm_suma = viso_projekto * v.pvm / 100;
+      const viso_su_pvm = viso_projekto + pvm_suma;
+
+      const tc = Math.max(0, Math.round(v.statybos_trukme));
+      const tr = Math.max(0, Math.round(v.nuomos_laikotarpis));
+      const noi_men = v.nuoma * (1 - v.vakansija / 100) * (1 - v.opex / 100);
+      const noi_met = noi_men * 12;
+      const terminal_value = v.exit_cap_rate > 0 ? noi_met / (v.exit_cap_rate / 100) : 0;
+
+      const cf = new Array(tc + tr + 1).fill(0);
+      if (tc === 0) {
+        cf[0] = -viso_projekto;
+      } else {
+        cf[0] = -v.sklypo_kaina;
+        for (let t = 1; t <= tc; t++) cf[t] = -(viso_projekto - v.sklypo_kaina) / tc;
+      }
+      for (let t = tc + 1; t <= tc + tr; t++) cf[t] += noi_men;
+      if (tr > 0 && terminal_value > 0) cf[tc + tr] += terminal_value;
+
+      const npv = calculateNPV(cf, v.wacc);
+      const solved = solveIRR(cf);
+      const payback_rent = noi_met > 0 && viso_projekto > 0 ? viso_projekto / noi_met : null;
+
+      return {
+        stat_darbai_viso, tvarkymas_viso, pabaiga_viso,
+        statybu_kaina, projekto_valdymo, rezervo_suma,
+        viso_projekto, pvm_suma, viso_su_pvm,
+        savikaina_m2: area > 0 ? viso_projekto / area : null,
+        nuoma_m2: area > 0 ? v.nuoma / area : null,
+        noi_men, noi_met, terminal_value,
+        yield_on_cost: viso_projekto > 0 ? noi_met / viso_projekto * 100 : null,
+        payback_rent,
+        payback_total: payback_rent === null ? null : tc / 12 + payback_rent,
+        net_return: cf.reduce((a, b) => a + b, 0),
+        npv,
+        irr: solved ? solved.annual : null,
+        irr_monthly: solved ? solved.monthly : null,
+        cf, tc, tr
+      };
+    }
+
+    const ROWS = [
+      { group: '1. Sklypas ir plotai' },
+      { input: 'sklypo_kaina', label: 'Sklypo kaina', unit: 'EUR' },
+      { input: 'sklypo_plotas', label: 'Sklypo plotas', unit: 'm²' },
+      { input: 'statiniu_plotas', label: 'Statinių plotas', unit: 'm²' },
+
+      { group: '2. Statybos ir projekto sąnaudos' },
+      { input: 'proj_darbai', label: 'Projektavimo darbai', unit: 'EUR/m²' },
+      { input: 'stat_darbai', label: 'Statybos darbai', unit: 'EUR/m²' },
+      { out: 'stat_darbai_viso', label: 'Statybos darbų vertė, viso', unit: 'EUR', format: 'eur' },
+      { input: 'valdymas', label: 'Projekto valdymas', unit: 'EUR/m²' },
+      { input: 'prieziura', label: 'Statybų priežiūra', unit: 'EUR/m²' },
+      { input: 'ekspertizes', label: 'Ekspertizės', unit: 'EUR' },
+      { input: 'arch_prieziura', label: 'Architekto priežiūra', unit: 'EUR/m²' },
+      { input: 'tvarkymas', label: 'Sklypo tvarkymas, keliai, gerbūvis', unit: 'EUR/m²', hint: 'Skaičiuojama pagal sklypo plotą' },
+      { out: 'tvarkymas_viso', label: 'Sklypo tvarkymas, viso', unit: 'EUR', format: 'eur' },
+      { input: 'pabaiga', label: 'Statybos pabaiga, pridavimas, registravimas', unit: 'EUR/m²' },
+      { out: 'pabaiga_viso', label: 'Statybos pabaiga, viso', unit: 'EUR', format: 'eur' },
+      { input: 'rezervas', label: 'Nenumatytų išlaidų rezervas', unit: '%', hint: 'Nuo visų sąnaudų, išskyrus sklypo kainą' },
+      { out: 'rezervo_suma', label: 'Rezervo suma', unit: 'EUR', format: 'eur' },
+      { out: 'statybu_kaina', label: 'Viso statybos kaina', unit: 'EUR', format: 'eur', cls: 'subtotal', hint: 'Statybos darbai, sklypo tvarkymas, statybos pabaiga ir ekspertizės' },
+      { out: 'projekto_valdymo', label: 'Viso projektavimo ir valdymo kaina', unit: 'EUR', format: 'eur', cls: 'subtotal', hint: 'Projektavimas, projekto valdymas, statybų ir architekto priežiūra' },
+      { out: 'viso_projekto', label: 'Viso projekto kaina (be PVM)', unit: 'EUR', format: 'eur', cls: 'total', hint: 'Sklypas, statyba, projektavimas ir valdymas bei rezervas' },
+      { out: 'savikaina_m2', label: 'Projekto savikaina už 1 m² (be PVM)', unit: 'EUR/m²', format: 'eurm2', cls: 'subtotal' },
+      { input: 'pvm', label: 'PVM tarifas', unit: '%' },
+      { out: 'pvm_suma', label: 'PVM suma', unit: 'EUR', format: 'eur' },
+      { out: 'viso_su_pvm', label: 'Galutinė projekto kaina (su PVM)', unit: 'EUR', format: 'eur', cls: 'total' },
+
+      { group: '3. Laikas, pajamos ir eksploatacija' },
+      { input: 'statybos_trukme', label: 'Statybos trukmė', unit: 'mėn.', hint: 'Nuoma prasideda pasibaigus statybai; 0 – jei pastatas jau pastatytas' },
+      { input: 'nuoma', label: 'Mėnesinė bruto nuoma', unit: 'EUR' },
+      { out: 'nuoma_m2', label: 'Bruto nuoma už 1 m²', unit: 'EUR/m²/mėn.', format: 'rentm2' },
+      { input: 'vakansija', label: 'Vakansija', unit: '%' },
+      { input: 'opex', label: 'Veiklos sąnaudos / OPEX', unit: '%', hint: '% nuo faktiškai surinktos nuomos' },
+      { out: 'noi_men', label: 'Grynosios mėnesinės pajamos (NOI / mėn.)', unit: 'EUR', format: 'eur', cls: 'subtotal' },
+      { out: 'noi_met', label: 'Metinis NOI', unit: 'EUR', format: 'eur', cls: 'subtotal' },
+      { input: 'nuomos_laikotarpis', label: 'Nuomos / laikymo laikotarpis', unit: 'mėn.' },
+      { input: 'exit_cap_rate', label: 'Likutinė vertė pabaigoje — kapitalizacijos norma (Exit Cap Rate)', unit: '%', hint: 'Įveskite 0, jei likutinės vertės neįtraukiate' },
+      { out: 'terminal_value', label: 'Likutinė vertė', unit: 'EUR', format: 'eur', hint: 'Metinis NOI / kapitalizacijos norma' },
+      { input: 'wacc', label: 'Diskonto norma (WACC)', unit: '%', hint: 'Efektyvi metinė norma' },
+
+      { group: '4. Finansiniai rezultatai' },
+      { out: 'yield_on_cost', label: 'Pajamingumas nuo investicijos (Yield on Cost)', unit: '%', format: 'pct', cls: 'key', hint: 'Metinis NOI / investicija be PVM' },
+      { out: 'payback_total', label: 'Atsipirkimo laikas', unit: 'metai', format: 'payback', cls: 'key', hint: 'Nuo projekto pradžios, įskaitant statybą; tik iš nuomos pajamų' },
+      { out: 'payback_rent', label: 'Atsipirkimo laikas nuo nuomos pradžios', unit: 'metai', format: 'paybackRent' },
+      { out: 'net_return', label: 'Bendra grynoji grąža (be diskontavimo)', unit: 'EUR', format: 'eur', cls: 'key', hint: 'Grynosios nuomos pajamos ir likutinė vertė per laikymo laikotarpį, atėmus investiciją' },
+      { out: 'npv', label: 'Grynoji dabartinė vertė (NPV)', unit: 'EUR', format: 'eur', cls: 'key' },
+      { out: 'irr', label: 'Vidinė grąžos norma (IRR, efektyvi metinė)', unit: '%', format: 'pct', cls: 'key' }
+    ];
+
+    function displayName(sc, i) {
+      const n = String(sc.name || '').trim();
+      return n || 'Variantas ' + String.fromCharCode(65 + i);
+    }
+
+    function evaluate(scenarios) {
+      return scenarios.map(sc => {
+        const invalid = FIELD_KEYS.filter(k => !fieldValid(k, sc.values[k]));
+        if (invalid.length) return { result: null, invalid: invalid };
+        return { result: calculate(sc.values), invalid: [] };
+      });
+    }
+
+    function winners(results, key) {
+      let best = null;
+      results.forEach(r => {
+        if (r && isNum(r[key]) && (best === null || r[key] > best)) best = r[key];
+      });
+      return results.map(r => {
+        if (!r || best === null || !isNum(r[key])) return false;
+        return Math.abs(r[key] - best) <= Math.max(1e-8, Math.abs(best) * 1e-12);
+      });
+    }
+
+    function outputText(r, row) {
+      if (!r) return DASH;
+      if (row.format === 'payback' || row.format === 'paybackRent') {
+        const val = r[row.out];
+        if (!isNum(val)) return r.viso_projekto > 0 && r.noi_met <= 0 ? 'Neatsiperka' : DASH;
+        return row.format === 'payback' ? formatValue(val, 'years') + ' (su statyba)' : formatValue(val, 'years');
+      }
+      return formatValue(r[row.out], row.format);
+    }
+
+    function encodeState(scenarios) {
+      const data = {
+        v: 1,
+        s: scenarios.map(sc => [sc.name, FIELD_KEYS.map(k => isNum(sc.values[k]) ? sc.values[k] : null)])
+      };
+      const bytes = new TextEncoder().encode(JSON.stringify(data));
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeState(hash) {
+      try {
+        if (typeof hash !== 'string') return null;
+        let s = hash.startsWith('#') ? hash.slice(1) : hash;
+        if (s.startsWith('p=')) s = s.slice(2);
+        if (!s || s.length > 20000 || !/^[A-Za-z0-9_-]+$/.test(s)) return null;
+        s = s.replace(/-/g, '+').replace(/_/g, '/');
+        while (s.length % 4) s += '=';
+        const binary = atob(s);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        const data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+        if (!data || data.v !== 1 || !Array.isArray(data.s) || data.s.length < 2 || data.s.length > MAX_SCENARIOS) return null;
+        const result = [];
+        for (const item of data.s) {
+          if (!Array.isArray(item) || item.length !== 2 || typeof item[0] !== 'string' || item[0].length > 80) return null;
+          if (!Array.isArray(item[1]) || item[1].length !== FIELD_KEYS.length) return null;
+          const values = {};
+          for (let i = 0; i < FIELD_KEYS.length; i++) {
+            const val = item[1][i];
+            if (val !== null && !isNum(val)) return null;
+            values[FIELD_KEYS[i]] = val;
+          }
+          result.push({ name: item[0], values: values });
+        }
+        return result;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function csvCell(value, isText) {
+      let s = value === null || value === undefined ? '' : String(value);
+      if (isText && /^[\s]*[=+\-@]/.test(s)) s = "'" + s;
+      if (isText && /^[\t\r\n]/.test(s)) s = "'" + s;
+      if (/[;"\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function csvNumber(v) {
+      if (!isNum(v)) return '';
+      const rounded = Math.round((v + Number.EPSILON) * 100) / 100;
+      return String(Object.is(rounded, -0) ? 0 : rounded).replace('.', ',');
+    }
+
+    function generateCSV(scenarios) {
+      const evaluated = evaluate(scenarios);
+      const lines = [];
+      lines.push([csvCell('Rodiklis', true), csvCell('Mato vnt.', true)]
+        .concat(scenarios.map((sc, i) => csvCell(displayName(sc, i), true))).join(';'));
+      ROWS.forEach(row => {
+        if (row.group) {
+          lines.push([csvCell(row.group, true), ''].concat(scenarios.map(() => '')).join(';'));
+          return;
+        }
+        const cells = scenarios.map((sc, i) => {
+          if (row.input) return csvCell(csvNumber(sc.values[row.input]), false);
+          const r = evaluated[i].result;
+          if (!r) return '';
+          if ((row.out === 'payback_total' || row.out === 'payback_rent') && r[row.out] === null && r.viso_projekto > 0 && r.noi_met <= 0) {
+            return csvCell('Neatsiperka', true);
+          }
+          return csvCell(csvNumber(r[row.out]), false);
+        });
+        lines.push([csvCell(row.label, true), csvCell(row.unit, true)].concat(cells).join(';'));
+      });
+      return '\uFEFF' + lines.join('\r\n') + '\r\n';
+    }
+
+    const api = {
+      FIELDS, FIELD_KEYS, ROWS, defaultScenarios, calculate, calculateNPV,
+      npvMonthly, solveIRR, encodeState, decodeState, generateCSV,
+      formatValue, formatNumber, parseNumber, evaluate, winners
+    };
+    if (typeof module !== 'undefined' && module.exports) module.exports = api;
+    if (typeof document === 'undefined') return;
+
+    let scenarios = defaultScenarios();
+    let statusTimer = null;
+    const $ = id => document.getElementById(id);
+
+    function track(name, params) {
+      try {
+        if (typeof gtag === 'function') gtag('event', name, params || {});
+      } catch (e) { /* Analytics must not interrupt the calculator. */ }
+    }
+
+    function el(tag, cls, text) {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function clone(sc) {
+      return { name: sc.name, values: Object.assign({}, sc.values) };
+    }
+
+    function setStatus(message, error, persistent) {
+      clearTimeout(statusTimer);
+      const st = $('status');
+      st.textContent = message || '';
+      st.className = 'status' + (error ? ' error' : '');
+      if (message && !persistent) {
+        statusTimer = setTimeout(() => { st.textContent = ''; st.className = 'status'; }, 5000);
+      }
+    }
+
+    function shareURL() {
+      return window.location.href.split('#')[0] + '#p=' + encodeState(scenarios);
+    }
+
+    function syncURL(clear) {
+      try {
+        const url = clear ? window.location.href.split('#')[0] : shareURL();
+        window.history.replaceState(null, '', url);
+      } catch (e) { /* Some local file contexts restrict history changes. */ }
+      $('shareFallback').hidden = true;
+    }
+
+    function changed() {
+      syncURL(false);
+      update();
+    }
+
+    function addScenario(sourceIndex) {
+      if (scenarios.length >= MAX_SCENARIOS) return;
+      const duplicate = typeof sourceIndex === 'number';
+      const source = scenarios[duplicate ? sourceIndex : 0];
+      const next = clone(source);
+      if (duplicate) {
+        const suffix = ' (kopija)';
+        next.name = displayName(source, sourceIndex).slice(0, 80 - suffix.length) + suffix;
+        scenarios.splice(sourceIndex + 1, 0, next);
+      } else {
+        let letter = 0;
+        while (letter < 26 && scenarios.some(sc => sc.name.startsWith('Variantas ' + String.fromCharCode(65 + letter)))) letter++;
+        next.name = 'Variantas ' + String.fromCharCode(65 + Math.min(letter, 25));
+        scenarios.push(next);
+      }
+      render();
+      changed();
+      track('add_scenario', { method: duplicate ? 'duplicate' : 'add', scenario_count: scenarios.length });
+    }
+
+    function removeScenario(index) {
+      if (scenarios.length <= 2) return;
+      scenarios.splice(index, 1);
+      render();
+      changed();
+    }
+
+    function inputPrintText(key, v) {
+      if (!isNum(v)) return DASH;
+      return formatInput(v, true);
+    }
+
+    function render() {
+      const n = scenarios.length;
+      const table = $('calcTable');
+      table.className = 'cols-' + n;
+
+      const colgroup = $('colgroup');
+      colgroup.replaceChildren();
+      const labelWidth = n === 2 ? 38 : n === 3 ? 32 : 28;
+      const unitWidth = n === 2 ? 10 : 9;
+      [labelWidth, unitWidth].concat(scenarios.map(() => (100 - labelWidth - unitWidth) / n)).forEach(w => {
+        const col = document.createElement('col');
+        col.style.width = w + '%';
+        colgroup.appendChild(col);
+      });
+
+      const head = $('tableHead');
+      head.replaceChildren();
+      const hr = document.createElement('tr');
+      const h1 = el('th', 'sticky', 'Rodiklis');
+      h1.scope = 'col';
+      const h2 = el('th', 'unit', 'Mato vnt.');
+      h2.scope = 'col';
+      hr.append(h1, h2);
+
+      scenarios.forEach((sc, i) => {
+        const th = document.createElement('th');
+        th.scope = 'col';
+        const name = el('input', 'name');
+        name.type = 'text';
+        name.maxLength = 80;
+        name.value = sc.name;
+        name.title = 'Pakeisti varianto pavadinimą';
+        name.setAttribute('aria-label', (i + 1) + '-ojo varianto pavadinimas');
+        name.addEventListener('input', () => {
+          scenarios[i].name = name.value;
+          print.textContent = displayName(scenarios[i], i);
+          updateLabels();
+          changed();
+        });
+        name.addEventListener('blur', () => {
+          if (!name.value.trim()) {
+            scenarios[i].name = displayName(scenarios[i], i);
+            name.value = scenarios[i].name;
+            changed();
+          }
+        });
+        const print = el('span', 'print-value name-print', displayName(sc, i));
+
+        const actions = el('div', 'col-actions');
+        const copy = el('button', 'mini', 'Kopijuoti');
+        copy.type = 'button';
+        copy.disabled = n >= MAX_SCENARIOS;
+        copy.title = 'Sukurti šio varianto kopiją';
+        copy.setAttribute('aria-label', 'Kopijuoti: ' + displayName(sc, i));
+        copy.dataset.action = 'copy';
+        copy.dataset.index = String(i);
+        copy.addEventListener('click', () => addScenario(i));
+        actions.appendChild(copy);
+
+        if (n > 2) {
+          const remove = el('button', 'mini remove', '×');
+          remove.type = 'button';
+          remove.title = 'Pašalinti variantą';
+          remove.setAttribute('aria-label', 'Pašalinti: ' + displayName(sc, i));
+          remove.dataset.action = 'remove';
+          remove.dataset.index = String(i);
+          remove.addEventListener('click', () => removeScenario(i));
+          actions.appendChild(remove);
+        }
+        th.append(name, print, actions);
+        hr.appendChild(th);
+      });
+      head.appendChild(hr);
+
+      const body = $('tableBody');
+      body.replaceChildren();
+      ROWS.forEach((row, ri) => {
+        const tr = document.createElement('tr');
+        if (row.group) {
+          tr.className = 'group';
+          const th = document.createElement('th');
+          th.colSpan = n + 2;
+          th.scope = 'colgroup';
+          th.appendChild(el('span', '', row.group));
+          tr.appendChild(th);
+          body.appendChild(tr);
+          return;
+        }
+        tr.className = row.cls || (row.out ? 'calc' : '');
+        const th = el('th', 'sticky', row.label);
+        th.scope = 'row';
+        if (row.hint) {
+          th.appendChild(el('span', 'hint', row.hint));
+          th.title = row.hint;
+        }
+        tr.append(th, el('td', 'unit', row.unit));
+
+        scenarios.forEach((sc, i) => {
+          const td = el('td', 'value');
+          td.dataset.row = String(ri);
+          td.dataset.index = String(i);
+          if (row.input) {
+            const key = row.input;
+            const input = el('input', 'num');
+            input.type = 'text';
+            input.inputMode = key === 'wacc' ? 'text' : 'decimal';
+            input.autocomplete = 'off';
+            input.value = formatInput(sc.values[key], true);
+            input.dataset.field = key;
+            input.dataset.index = String(i);
+            input.dataset.label = row.label;
+            input.setAttribute('aria-label', row.label + ' (' + row.unit + '), ' + displayName(sc, i));
+            if (row.hint) input.title = row.hint;
+            const printed = el('span', 'print-value', inputPrintText(key, sc.values[key]));
+
+            input.addEventListener('focus', () => {
+              input.value = formatInput(scenarios[i].values[key], false);
+              input.select();
+            });
+            input.addEventListener('input', () => {
+              scenarios[i].values[key] = parseNumber(input.value);
+              changed();
+            });
+            input.addEventListener('blur', () => {
+              let val = scenarios[i].values[key];
+              if (FIELDS[key].integer && fieldValid(key, val)) {
+                const rounded = Math.round(val);
+                if (rounded !== val) {
+                  scenarios[i].values[key] = rounded;
+                  val = rounded;
+                  changed();
+                }
+              }
+              input.value = formatInput(val, true);
+            });
+            td.append(input, printed);
+          }
+          tr.appendChild(td);
+        });
+        body.appendChild(tr);
+      });
+
+      $('addBtn').disabled = n >= MAX_SCENARIOS;
+      $('addBtn').title = n >= MAX_SCENARIOS ? 'Galima palyginti ne daugiau kaip 4 variantus' : '';
+      update();
+    }
+
+    function updateLabels() {
+      document.querySelectorAll('#calcTable input.num').forEach(input => {
+        const i = Number(input.dataset.index);
+        const row = ROWS[Number(input.parentElement.dataset.row)];
+        input.setAttribute('aria-label', row.label + ' (' + row.unit + '), ' + displayName(scenarios[i], i));
+      });
+      document.querySelectorAll('#calcTable [data-action]').forEach(btn => {
+        const i = Number(btn.dataset.index);
+        btn.setAttribute('aria-label', (btn.dataset.action === 'copy' ? 'Kopijuoti: ' : 'Pašalinti: ') + displayName(scenarios[i], i));
+      });
+    }
+
+    function signClass(v, digits) {
+      if (!isNum(v)) return '';
+      const factor = Math.pow(10, digits || 0);
+      const rounded = Math.round(v * factor) / factor;
+      if (rounded < 0) return 'negative';
+      if (rounded > 0) return 'positive';
+      return '';
+    }
+
+    function metric(label, value, cls, extra) {
+      const div = el('div', extra || '');
+      div.append(el('dt', '', label), el('dd', cls || '', value));
+      return div;
+    }
+
+    function joinNames(indices) {
+      return indices.map(i => '„' + displayName(scenarios[i], i) + '“').join(', ');
+    }
+
+    function update() {
+      const evaluated = evaluate(scenarios);
+      const results = evaluated.map(e => e.result);
+      const bestNPV = winners(results, 'npv');
+      const bestIRR = winners(results, 'irr');
+      const bestYield = winners(results, 'yield_on_cost');
+
+      const cards = $('cards');
+      cards.replaceChildren();
+      cards.style.setProperty('--count', String(scenarios.length));
+      cards.dataset.count = String(scenarios.length);
+
+      scenarios.forEach((sc, i) => {
+        const r = results[i];
+        const card = el('article', 'card' + (bestNPV[i] && r && r.npv >= 0 ? ' winner' : ''));
+        card.appendChild(el('h3', '', displayName(sc, i)));
+        const badges = el('div', 'badges');
+        if (bestNPV[i] && r.npv >= 0) badges.appendChild(el('span', 'badge', 'Geriausias NPV'));
+        if (bestIRR[i] && r.irr >= 0) badges.appendChild(el('span', 'badge', 'Geriausias IRR'));
+        card.appendChild(badges);
+
+        if (!r) {
+          card.appendChild(el('p', 'negative', 'Patikrinkite pažymėtus šio varianto laukelius.'));
+        } else {
+          const dl = el('dl', 'metrics');
+          let payback = DASH;
+          if (isNum(r.payback_total)) payback = formatValue(r.payback_total, 'years');
+          else if (r.viso_projekto > 0 && r.noi_met <= 0) payback = 'Neatsiperka';
+          dl.append(
+            metric('NPV (EUR)', formatValue(r.npv, 'eur'), signClass(r.npv, 0), 'main'),
+            metric('IRR (metinė, %)', formatValue(r.irr, 'pct'), signClass(r.irr, 2)),
+            metric('Pajamingumas nuo investicijos', formatValue(r.yield_on_cost, 'pct'), ''),
+            metric('Atsipirkimas (su statyba)', payback, ''),
+            metric('Viso investicija (be PVM)', formatValue(r.viso_projekto, 'eur'), ''),
+          );
+          card.appendChild(dl);
+        }
+        cards.appendChild(card);
+      });
+
+      const valid = results.map((r, i) => r ? i : -1).filter(i => i >= 0);
+      const npvIdx = bestNPV.map((b, i) => b ? i : -1).filter(i => i >= 0);
+      const irrIdx = bestIRR.map((b, i) => b ? i : -1).filter(i => i >= 0);
+      let recommendation = '';
+      if (!valid.length) {
+        recommendation = 'Įveskite teisingus duomenis, kad pamatytumėte palyginimą.';
+      } else if (!npvIdx.length) {
+        recommendation = 'Nepavyko apskaičiuoti NPV. Patikrinkite įvestus duomenis.';
+      } else if (results[npvIdx[0]].npv < 0) {
+        recommendation = 'Nė vienas variantas nesukuria teigiamos NPV esant pasirinktai diskonto normai. Mažiausiai nuostolingas: ' + joinNames(npvIdx) + '.';
+      } else {
+        recommendation = (npvIdx.length > 1 ? 'Didžiausią NPV sukuria variantai ' : 'Didžiausią NPV sukuria ') + joinNames(npvIdx) + '.';
+        const same = npvIdx.length === irrIdx.length && npvIdx.every(i => irrIdx.includes(i));
+        if (irrIdx.length && !same) {
+          recommendation += ' Didžiausia IRR: ' + joinNames(irrIdx) + '. Įvertinkite, kas svarbiau – sukuriama vertė eurais ar santykinė grąža.';
+        } else if (irrIdx.length) {
+          recommendation += npvIdx.length > 1 ? ' Jų IRR taip pat didžiausia.' : ' Šio varianto IRR taip pat didžiausia.';
+        }
+      }
+      if (valid.length < scenarios.length && valid.length) {
+        recommendation += ' Variantai su neteisingais duomenimis į palyginimą neįtraukti.';
+      }
+      $('recommendation').textContent = recommendation;
+
+      document.querySelectorAll('#tableBody td.value').forEach(td => {
+        const row = ROWS[Number(td.dataset.row)];
+        const i = Number(td.dataset.index);
+        const r = results[i];
+        if (row.input) {
+          const input = td.querySelector('input');
+          const val = scenarios[i].values[row.input];
+          const ok = fieldValid(row.input, val);
+          input.classList.toggle('invalid', !ok);
+          input.setAttribute('aria-invalid', ok ? 'false' : 'true');
+          const f = FIELDS[row.input];
+          input.title = ok ? (row.hint || '') : 'Įveskite skaičių nuo ' + formatInput(f.min, true) + ' iki ' + formatInput(f.max, true) + '.';
+          td.querySelector('.print-value').textContent = inputPrintText(row.input, val);
+          return;
+        }
+        td.textContent = outputText(r, row);
+        td.className = 'value';
+        if (!r) return;
+        const val = r[row.out];
+        if (row.out === 'npv' || row.out === 'irr') {
+          const sign = signClass(val, row.out === 'irr' ? 2 : 0);
+          const best = row.out === 'npv' ? bestNPV[i] : bestIRR[i];
+          if (sign === 'negative') td.classList.add('neg');
+          else if (best && isNum(val) && val >= 0) td.classList.add('best');
+          else if (sign === 'positive') td.classList.add('pos');
+        } else if (row.out === 'net_return') {
+          const sign = signClass(val, 0);
+          if (sign === 'negative') td.classList.add('neg');
+          else if (sign === 'positive') td.classList.add('pos');
+        } else if (row.out === 'yield_on_cost' && bestYield[i] && val > 0) {
+          td.classList.add('best');
+        }
+      });
+    }
+
+    async function copyLink() {
+      const url = shareURL();
+      syncURL(false);
+      let copied = false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(url);
+          copied = true;
+        }
+      } catch (e) { copied = false; }
+
+      if (!copied) {
+        const area = document.createElement('textarea');
+        area.value = url;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        try { copied = document.execCommand('copy'); } catch (e) { copied = false; }
+        document.body.removeChild(area);
+      }
+
+      if (copied) {
+        setStatus('Nuoroda nukopijuota. Joje išsaugoti visi dabartiniai variantai.');
+      } else {
+        const input = $('shareInput');
+        input.value = url;
+        $('shareFallback').hidden = false;
+        input.focus();
+        input.select();
+        setStatus('Nukopijuokite pažymėtą nuorodą rankiniu būdu.', false, true);
+      }
+      track('share_link', { scenario_count: scenarios.length });
+    }
+
+    function exportCSV() {
+      const blob = new Blob([generateCSV(scenarios)], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const now = new Date();
+      const date = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      a.href = url;
+      a.download = 'nt-projekto-palyginimas-' + date + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setStatus('CSV failas atsisiųstas.');
+      track('export_csv', { scenario_count: scenarios.length });
+    }
+
+    function loadHash() {
+      if (!window.location.hash || window.location.hash === '#') return false;
+      const decoded = decodeState(window.location.hash);
+      if (decoded) {
+        scenarios = decoded;
+        render();
+        setStatus('Įkelti nuorodoje išsaugoti variantai.');
+        return true;
+      }
+      setStatus('Nuorodos duomenys netinkami arba sugadinti. Rodomi dabartiniai variantai.', true, true);
+      return false;
+    }
+
+    $('addBtn').addEventListener('click', () => addScenario());
+    $('shareBtn').addEventListener('click', copyLink);
+    $('csvBtn').addEventListener('click', exportCSV);
+    $('printBtn').addEventListener('click', () => {
+      update();
+      track('print_pdf', { scenario_count: scenarios.length });
+      window.print();
+    });
+    $('resetBtn').addEventListener('click', () => {
+      scenarios = defaultScenarios();
+      syncURL(true);
+      render();
+      setStatus('Atstatytas pradinis pavyzdys.');
+    });
+    window.addEventListener('hashchange', loadHash);
+
+    render();
+    loadHash();
+  })();
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
