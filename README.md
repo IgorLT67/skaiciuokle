@@ -1,4 +1,4 @@
-# NT project calculator (skaiciuokle)
+# NT project calculator (skaičiuoklė)
 
 A browser-based calculator for comparing 2 to 4 real-estate development scenarios side by side. It totals project costs, applies VAT, models construction timelines and net rental income, estimates residual value, and calculates Yield on Cost, payback, WACC-discounted NPV and effective annual IRR.
 
